@@ -16,7 +16,7 @@ module control_unit (
     output reg  [1:0]  alu_src_a,
     output reg         alu_src_b,
     output reg  [3:0]  alu_op,
-    output reg         we_imem,
+    output reg         imem_enable,
     output reg         dmem_enable,
     output reg         we_dmem,
     output wire        halted
@@ -108,12 +108,12 @@ module control_unit (
         alu_src_a     = 2'd0;
         alu_src_b     = 1'b1;
         alu_op        = 4'b0000;
-        we_imem       = 1'b0;
+        imem_enable       = 1'b0;
         dmem_enable   = 1'b0;
         we_dmem       = 1'b0;
 
         case (state)
-            FETCH_REQUEST: we_imem  = 1'b1;
+            FETCH_REQUEST: imem_enable  = 1'b1;
             FETCH_CAPTURE: ir_write = 1'b1;
             DECODE: begin
                 a_write = 1'b1;

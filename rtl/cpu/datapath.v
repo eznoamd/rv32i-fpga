@@ -17,7 +17,7 @@ module datapath #(
     input  wire [1:0]  alu_src_a,
     input  wire        alu_src_b,
     input  wire [3:0]  alu_op,
-    input  wire        we_imem,
+    input  wire        imem_enable,
     input  wire        dmem_enable,
     input  wire        we_dmem,
     output wire [31:0] instr,
@@ -66,7 +66,7 @@ module datapath #(
     );
 
     instruction_memory #(.INIT_FILE(INIT_FILE)) u_imem (
-        .clk(clk), .enable(we_imem),
+        .clk(clk), .enable(imem_enable),
         .addr(pc[11:2]), .data(imem_data)
     );
 

@@ -4,7 +4,7 @@ module cpu #(
     input  wire        clk,
     input  wire        rst,
     output wire        halted,
-    output wire [31:0] debug_out
+    output wire [5:0]  led_out
 );
     wire [31:0] instr;
     wire        pc_write, is_branch, is_jal, is_jalr;
@@ -35,6 +35,6 @@ module cpu #(
         .we_registers(we_registers), .writeback_src(writeback_src),
         .alu_src_a(alu_src_a), .alu_src_b(alu_src_b), .alu_op(alu_op),
         .imem_enable(imem_enable), .dmem_enable(dmem_enable), .we_dmem(we_dmem),
-        .debug_out(debug_out)
+        .led_out(led_out)
     );
 endmodule

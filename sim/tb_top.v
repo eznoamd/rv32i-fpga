@@ -5,7 +5,7 @@ module tb_top;
     always #18.5 clk = ~clk;
 
     wire [5:0] led;
-    top dut (.clk(clk), .btn1(btn1), .led(led));
+    top #(.INIT_FILE("sim/programs/led.hex")) dut (.clk(clk), .btn1(btn1), .led(led));
 
     integer errors = 0;
 

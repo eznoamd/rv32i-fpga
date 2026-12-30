@@ -9,16 +9,17 @@ module register_file (
     output wire [31:0] rs1_data,
     output wire [31:0] rs2_data
 );
-    reg [31:0] x [1:31];
+    reg [31:0] x [0:31];
     integer i;
 
+    initial begin
+        for (i = 0; i < 32; i = i + 1)
+            x[i] = 32'b0;
+    end
+
     always @(posedge clk) begin
-        if (rst) begin
-            for (i = 1; i < 32; i = i + 1)
-                x[i] <= 32'b0;
-        end else if (write_enable && rd_addr != 5'd0) begin
+        if (write_enable && rd_addr != 5'd0)
             x[rd_addr] <= rd_data;
-        end
     end
 
     assign rs1_data = (rs1_addr == 5'd0) ? 32'b0 : x[rs1_addr];

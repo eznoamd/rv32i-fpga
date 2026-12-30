@@ -23,12 +23,12 @@ module top #(
     end
 
     wire        halted;
-    wire [31:0] debug_out;
+    wire [5:0]  led_out;
 
     cpu #(.INIT_FILE(INIT_FILE)) u_cpu (
         .clk(clk), .rst(rst),
-        .halted(halted), .debug_out(debug_out)
+        .halted(halted), .led_out(led_out)
     );
 
-    assign led = halted ? ~debug_out[5:0] : 6'b111111;
+    assign led = ~led_out;
 endmodule

@@ -21,7 +21,7 @@ module datapath #(
     input  wire        dmem_enable,
     input  wire        we_dmem,
     output wire [31:0] instr,
-    output reg  [31:0] debug_out
+    output reg  [5:0]  led_out
 );
     reg [31:0] ir, a, b, alu_out, mdr;
 
@@ -51,6 +51,8 @@ module datapath #(
     wire [31:0] pc, imm;
     wire        branch_condition;
     wire        branch_taken = is_branch & branch_condition;
+
+    wire is_io = alu_out[31];
 
     pc_circ u_pc (
         .clk(clk), .rst(rst),
@@ -115,16 +117,16 @@ module datapath #(
     );
 
     data_memory u_dmem (
-        .clk(clk), .enable(dmem_enable), .write_enable(we_dmem),
+        .clk(clk), .enable(dmem_enable & ~is_io), .write_enable(we_dmem),
         .byte_en(byte_en), .addr(alu_out[11:2]),
         .write_data(write_data), .read_data(dmem_data)
     );
 
     always @(posedge clk) begin
         if (rst)
-            debug_out <= 32'b0;
-        else if (we_dmem)
-            debug_out <= b;
+            led_out <= 6'b0;
+        else if (we_dmem & is_io & byte_en[0])
+            led_out <= write_data[5:0];
     end
 
     load_align u_load_align (

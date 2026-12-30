@@ -7,9 +7,12 @@ module tb_cpu;
     integer errors = 0;
     integer edges  = 0;
 
-    cpu #(.INIT_FILE("sim/programs/load_store.hex")) c4 (.clk(clk), .rst(rst), .halted(), .debug_out());
-    cpu #(.INIT_FILE("sim/programs/loop_call.hex"))  c5 (.clk(clk), .rst(rst), .halted(), .debug_out());
-    cpu #(.INIT_FILE("sim/programs/byte_half.hex"))  c6 (.clk(clk), .rst(rst), .halted(), .debug_out());
+    wire [5:0] led4, led5, led6, led7;
+
+    cpu #(.INIT_FILE("sim/programs/load_store.hex")) c4 (.clk(clk), .rst(rst), .halted(), .led_out(led4));
+    cpu #(.INIT_FILE("sim/programs/loop_call.hex"))  c5 (.clk(clk), .rst(rst), .halted(), .led_out(led5));
+    cpu #(.INIT_FILE("sim/programs/byte_half.hex"))  c6 (.clk(clk), .rst(rst), .halted(), .led_out(led6));
+    cpu #(.INIT_FILE("sim/programs/led.hex"))        c7 (.clk(clk), .rst(rst), .halted(), .led_out(led7));
 
     localparam [3:0] HALT = 4'd13;
 
@@ -20,13 +23,14 @@ module tb_cpu;
         end
     endtask
 
-    integer halt4 = 0, halt5 = 0, halt6 = 0;
+    integer halt4 = 0, halt5 = 0, halt6 = 0, halt7 = 0;
 
     always @(negedge clk) if (!rst) begin
         edges = edges + 1;
         if (halt4 == 0 && c4.u_control.state == HALT) halt4 = edges;
         if (halt5 == 0 && c5.u_control.state == HALT) halt5 = edges;
         if (halt6 == 0 && c6.u_control.state == HALT) halt6 = edges;
+        if (halt7 == 0 && c7.u_control.state == HALT) halt7 = edges;
         if (edges == 26) check("f4 pc na borda 26", c4.u_datapath.pc, 32'h10);
         if (edges == 27) check("f4 pc na borda 27", c4.u_datapath.pc, 32'h14);
     end
@@ -66,11 +70,22 @@ module tb_cpu;
         check("f6 x9", `REG(c6, 9), 32'h00555501);
         check("f6 mem[0]", `MEM(c6, 0), 32'h00555501);
 
+        // Escrita na RAM não mexe nos LEDs
+        check("f4 led", {26'b0, led4}, 32'd0);
+        check("f5 led", {26'b0, led5}, 32'd0);
+        check("f6 led", {26'b0, led6}, 32'd0);
+
+        // sw em 0x80000000 vai para os LEDs e não para a RAM; sb em 0x80000001 é ignorado
+        check("f7 borda do HALT", halt7, 38);
+        check("f7 led", {26'b0, led7}, 32'd30);
+        check("f7 mem[0]", `MEM(c7, 0), 32'd21);
+        check("f7 mem[1]", `MEM(c7, 1), 32'd21);
+
         if (errors != 0) begin
             $display("tb_cpu: %0d erro(s)", errors);
             $fatal(1);
         end
-        $display("tb_cpu: OK (HALT nas bordas %0d, %0d e %0d)", halt4, halt5, halt6);
+        $display("tb_cpu: OK (HALT nas bordas %0d, %0d, %0d e %0d)", halt4, halt5, halt6, halt7);
         $finish;
     end
 endmodule
